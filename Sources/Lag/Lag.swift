@@ -133,7 +133,7 @@ func writeError(_ message: String) {
 struct Lag: ParsableCommand {
     static let configuration = CommandConfiguration(
         abstract: "A simpler CLI for your macOS LaunchAgents.",
-        version: "0.1.0",
+        version: "0.2.0",
         subcommands: [List.self, Status.self, Start.self, Stop.self, Restart.self],
         defaultSubcommand: List.self
     )

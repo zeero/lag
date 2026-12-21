@@ -1,6 +1,6 @@
 # lag
 
-macOS のユーザー LaunchAgents を直感的に操作する CLI の試作版 (v0.1.0)。
+macOS のユーザー LaunchAgents を直感的に操作する CLI の試作版 (v0.2.0)。
 
 対象は `~/Library/LaunchAgents/*.plist` と現在のユーザーの GUI セッションのみ。
 
@@ -71,6 +71,10 @@ GUI セッションが存在する macOS 上で使ってください。
 - ログ、永続的な enable/disable、Homebrew 管理状態との整合は今後の検討。
 - GitHub Actions で macOS のビルド・ユニットテストを実行しますが、実機の LaunchAgents の操作は未確認。まず無害な試験用エージェントで確認してください。
 - launchctl の未登録サービスの終了コード 113 に依存します。Mac 実機で確認が必要です。その他のエラーは未登録扱いせず中断します。
+
+## Release (maintainers)
+
+`main` でバージョンを更新し、コミットメッセージを `Release vX.Y.Z` として push すると、テストとビルド成功後に対応するタグ・GitHub Release が作成されます。従来のタグ push と Actions の手動実行にも対応します。タグとバイナリのバージョンが一致しない場合は公開しません。
 
 ## Reference
 
