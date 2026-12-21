@@ -41,7 +41,7 @@ jobs:
           BIN="$(swift build -c release --show-bin-path)/lag"
           "$BIN" --version
           "$BIN" --help
-          lipo -verify_arch "$ARCH" "$BIN"
+          lipo "$BIN" -verify_arch "$ARCH"
           mkdir -p dist
           tar -czf "dist/lag-macos-${ARCH}.tar.gz" -C "$(dirname "$BIN")" lag
           ( cd dist && shasum -a 256 "lag-macos-${ARCH}.tar.gz" > "lag-macos-${ARCH}.tar.gz.sha256" )
