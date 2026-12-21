@@ -13,16 +13,8 @@ permissions:
 
 jobs:
   build:
-    name: Build and test (${{ matrix.arch }})
-    runs-on: ${{ matrix.runner }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - runner: macos-15
-            arch: arm64
-          - runner: macos-15-intel
-            arch: x86_64
+    name: Build and test (arm64)
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v6
         with:
@@ -35,7 +27,7 @@ jobs:
         run: swift build -c release
       - name: Package executable
         env:
-          ARCH: ${{ matrix.arch }}
+          ARCH: arm64
         run: |
           set -euo pipefail
           BIN="$(swift build -c release --show-bin-path)/lag"
@@ -47,7 +39,7 @@ jobs:
           ( cd dist && shasum -a 256 "lag-macos-${ARCH}.tar.gz" > "lag-macos-${ARCH}.tar.gz.sha256" )
       - uses: actions/upload-artifact@v4
         with:
-          name: lag-macos-${{ matrix.arch }}
+          name: lag-macos-arm64
           path: dist/
           if-no-files-found: error
           retention-days: 14
@@ -61,8 +53,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          pattern: lag-macos-*
-          merge-multiple: true
+          name: lag-macos-arm64
           path: dist
       - name: Publish release
         env:
