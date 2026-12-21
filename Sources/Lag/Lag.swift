@@ -156,18 +156,35 @@ struct List: ParsableCommand {
 }
 
 struct Status: ParsableCommand {
-    static let configuration = CommandConfiguration(abstract: "Show launchctl status for an agent.")
+    static let configuration = CommandConfiguration(abstract: "Show a concise agent status.")
     @Argument(help: "Exact label, plist filename without extension, or unique substring.")
     var name: String
+    @Flag(help: "Show the original launchctl print output for debugging.")
+    var raw = false
     func run() throws {
         let c = Controller()
         let agent = try Controller.resolve(name, from: c.agents())
         try c.checkDomain()
-        if try c.registered(agent) {
-            print(try c.checked(["print", c.target(agent)]).output, terminator: "")
-        } else {
-            print("\(agent.label): unloaded")
+        let result = try c.launchctl(["print", c.target(agent)])
+        let output: String?
+        switch result.code {
+        case 0: output = result.output
+        case 113: output = nil
+        default:
+            throw LagError("Could not inspect \(agent.label) (\(result.code)):\n\(result.output)")
         }
+        if raw {
+            if let output {
+                print(output, terminator: "")
+            } else {
+                print("\(agent.label): unloaded")
+            }
+            return
+        }
+        let environment = ProcessInfo.processInfo.environment
+        let color = isatty(STDOUT_FILENO) == 1
+            && environment["NO_COLOR"] == nil && environment["TERM"] != "dumb"
+        print(StatusSummary(agent: agent, output: output).rendered(color: color))
     }
 }
 

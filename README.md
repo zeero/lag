@@ -24,6 +24,7 @@ install -m 755 .build/release/lag ~/.local/bin/lag
 ```sh
 lag list
 lag status n8n
+lag status n8n --raw
 lag start n8n
 lag stop n8n
 lag restart n8n
@@ -34,10 +35,30 @@ lag restart n8n
 | Command | Behavior |
 |---|---|
 | list | 手元の plist を検索し、登録状況を表示（loaded は実行中とは限らない） |
-| status | launchctl print の詳細 |
+| status | 稼働状態、PID、実行回数、終了コード、plist とログのパスを要約（`--raw` で従来の詳細表示） |
 | start | 未登録なら bootstrap、その後 kickstart |
 | stop | bootout による登録解除。KeepAlive のサービスも停止 |
 | restart | 登録済みなら kickstart -k、未登録なら start と同じ |
+
+### Status
+
+通常表示の例（値は例示です）。
+
+```text
+● Running  com.example.n8n
+  Registration Loaded
+  PID          1234
+  Runs         3
+  Last exit    0
+  Program      /opt/homebrew/bin/n8n
+  Plist        /Users/example/Library/LaunchAgents/com.example.n8n.plist
+  Stdout       /tmp/n8n.log
+  Stderr       /tmp/n8n.error.log
+```
+
+登録済みでも待機中の場合は `Waiting` と表示します。未登録は `Unloaded`、状態を取得できない場合は `Unknown` と表示します。未設定のログパスは省略します。端末でのみ色を使用し、`NO_COLOR` でも色を無効化できます。詳細調査には `lag status n8n --raw` を使用してください。
+
+launchctl の人間向け出力を解析しているため、macOS によって形式が変わる可能性があります。
 
 stop は plist を削除せず永続的な disable もしません。次回ログインで再登録されることがあります。
 既に disable されているエージェントを自動で有効化しません。
@@ -48,7 +69,7 @@ GUI セッションが存在する macOS 上で使ってください。
 
 - システム LaunchDaemons、他ユーザー、管理者権限、plist の作成・変更は対象外。
 - ログ、永続的な enable/disable、Homebrew 管理状態との整合は今後の検討。
-- 作成環境は Linux で Swift 未インストールのため、コンパイル・テスト・macOS 実機動作は未確認。まず無害な試験用エージェントで確認してください。
+- GitHub Actions で macOS のビルド・ユニットテストを実行しますが、実機の LaunchAgents の操作は未確認。まず無害な試験用エージェントで確認してください。
 - launchctl の未登録サービスの終了コード 113 に依存します。Mac 実機で確認が必要です。その他のエラーは未登録扱いせず中断します。
 
 ## Reference
